@@ -1,0 +1,10 @@
+systemd-sysv
+systemd-resolved
+systemd-timesyncd
+libpam-systemd
+udev
+dbus
+kmod
+ca-certificates
+tzdata
+sudo

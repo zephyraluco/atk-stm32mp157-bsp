@@ -1,0 +1,14 @@
+[connection]
+id=ATK USB
+uuid=7381823d-a946-4c9e-9963-3a9eb196ea22
+type=ethernet
+interface-name=usb0
+autoconnect=true
+
+[ipv4]
+method=link-local
+never-default=true
+
+[ipv6]
+method=link-local
+never-default=true

@@ -1,0 +1,1 @@
+ACTION=="add", SUBSYSTEM=="udc", KERNEL=="49000000.usb-otg", TAG+="systemd", ENV{SYSTEMD_WANTS}+="atk-usb.service"

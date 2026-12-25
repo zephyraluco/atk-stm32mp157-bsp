@@ -1,0 +1,8 @@
+alsa-utils
+v4l-utils
+can-utils
+i2c-tools
+gpiod
+usbutils
+libdrm-tests
+util-linux-extra

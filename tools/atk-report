@@ -1,0 +1,79 @@
+#!/bin/sh
+# Read-only. Works without CAP_NET_ADMIN and never prints saved credentials.
+export LC_ALL=C SYSTEMD_PAGER=cat
+row() { printf '%-18s %s\n' "$1" "${2:-unknown}"; }
+value() { cat "$1" 2>/dev/null || printf 'unknown'; }
+row Board "$(tr -d '\000' </proc/device-tree/model)"
+row Kernel "$(uname -r) / installed $(value /etc/atk-release)"
+row Boot "$(systemd-analyze time 2>/dev/null | head -1)"
+row 'Failed units' "$(systemctl --failed --no-legend --plain --no-pager | wc -l)"
+policy=/sys/devices/system/cpu/cpufreq/policy0
+printf '\n[CPU]\n'
+for field in cur_freq available_frequencies; do
+    row "$field (MHz)" "$(awk '{for(i=1;i<=NF;i++) printf "%g ",$i/1000}' "$policy/scaling_$field" 2>/dev/null)"
+done
+row Governor "$(value "$policy/scaling_governor")"
+row Temperature "$(awk '{printf "%.1f C",$1/1000}' /sys/class/thermal/thermal_zone0/temp 2>/dev/null)"
+row 'Cooling max' "$(value /sys/class/thermal/cooling_device0/max_state)"
+printf '\n[Storage]\n'
+root=$(findmnt -n -o SOURCE /)
+row Root "$root"
+part=$(lsblk -bdno SIZE "$root" 2>/dev/null)
+fs=$(df -B1 --output=size / | tail -1)
+awk -v p="$part" -v f="$fs" 'BEGIN {
+    if (p > 0 && f > 0) {
+        printf "%-18s %.2f GiB / %.2f GiB\n","EXT4 / partition",f/1073741824,p/1073741824
+        if (f < p*0.9) print "Check root size   systemctl status systemd-growfs-root.service"
+    }
+}'
+row 'Root free' "$(df -h --output=avail / | tail -1)"
+printf '\n[Network]\n'
+row SSH "$(systemctl is-active ssh.service 2>/dev/null)"
+nmcli -f DEVICE,STATE,CONNECTION device status
+ip -br address show up
+for phy in /sys/class/net/*/phydev; do
+    [ -e "$phy" ] || continue
+    iface=$(dirname "$phy")
+    row PHY "$(basename "$(readlink -f "$phy")") / $(basename "$(readlink -f "$phy/driver")")"
+    case $(value "$iface/carrier") in
+        1) row Link "$(value "$iface/speed") Mbit/s $(value "$iface/duplex")" ;;
+        0) row Link 'no carrier' ;;
+        *) row Link unknown ;;
+    esac
+done
+iw dev wlan0 link 2>/dev/null | grep -E 'signal:|bitrate:'
+row 'Bluetooth power' "$(timeout 5 bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2}')"
+printf '\n[Peripherals]\n'
+row RTC "$(value /sys/class/rtc/rtc0/date) $(value /sys/class/rtc/rtc0/time)"
+row 'NTP synced' "$(timedatectl show -p NTPSynchronized --value 2>/dev/null)"
+for file in /sys/class/drm/card*-*/status /sys/bus/iio/devices/iio:device*/name; do
+    [ -r "$file" ] && row "$(basename "$(dirname "$file")")" "$(value "$file")"
+done
+row Audio "$(head -1 /proc/asound/cards 2>/dev/null)"
+row M4 "$(value /sys/class/remoteproc/remoteproc0/state)"
+
+printf '\n[USB]\n'
+udc=/sys/class/udc/49000000.usb-otg
+row 'USB gadget' "$(value "$udc/function")"
+row 'USB state' "$(value "$udc/state")"
+row 'USB speed' "$(value "$udc/current_speed")"
+for file in /sys/class/usb_role/*/role /sys/class/typec/port*/data_role /sys/class/typec/port*/power_role; do
+    [ -r "$file" ] && row "$(basename "$(dirname "$file")")/$(basename "$file")" "$(value "$file")"
+done
+for hub in /sys/bus/usb/devices/usb*; do
+    [ -r "$hub/product" ] && row "$(basename "$hub")" "$(value "$hub/product") / $(value "$hub/speed") Mbit/s"
+done
+
+printf '\n[Power]\n'
+row 'Sleep states' "$(value /sys/power/state)"
+row 'Mem sleep' "$(value /sys/power/mem_sleep)"
+row 'Last wake IRQ' "$(value /sys/power/pm_wakeup_irq)"
+for rtc in /sys/class/rtc/rtc*; do
+    [ -r "$rtc/name" ] || continue
+    alarm=unavailable
+    [ ! -e "$rtc/wakealarm" ] || alarm=available
+    row "$(basename "$rtc") alarm" "$(value "$rtc/name") / $alarm"
+done
+for file in /sys/power/suspend_stats/success /sys/power/suspend_stats/fail /sys/power/suspend_stats/last_failed_dev; do
+    if [ -r "$file" ]; then row "$(basename "$file")" "$(value "$file")"; fi
+done

@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp157d-atk.dts"
+#include "stm32mp157d-atk-rgb.dtsi"
+
+&timing {
+	clock-frequency = <9000000>;
+	hactive = <480>;
+	hfront-porch = <40>;
+	hsync-len = <1>;
+	hback-porch = <5>;
+	vactive = <272>;
+	vfront-porch = <8>;
+	vsync-len = <1>;
+	vback-porch = <8>;
+};

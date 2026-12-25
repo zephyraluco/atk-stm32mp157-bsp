@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+&i2c2 {
+	touchscreen@14 {
+		compatible = "goodix,gt9147";
+		reg = <0x14>;
+		interrupt-parent = <&gpioi>;
+		interrupts = <1 IRQ_TYPE_EDGE_RISING>;
+		irq-gpios = <&gpioi 1 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpioh 15 GPIO_ACTIVE_HIGH>;
+	};
+};

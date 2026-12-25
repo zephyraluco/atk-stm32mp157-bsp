@@ -1,0 +1,10 @@
+[Unit]
+Description=ATK USB device functions
+ConditionKernelCommandLine=!atk.gadget=off
+ConditionPathExists=/sys/class/udc/49000000.usb-otg
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/atk/usb-device
+RemainAfterExit=yes

@@ -1,0 +1,10 @@
+iproute2
+iputils-ping
+network-manager
+wpasupplicant
+wireless-regdb
+bluez
+iw
+rfkill
+ethtool
+openssh-server

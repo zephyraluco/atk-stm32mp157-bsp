@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+
+&pinctrl {
+	atk_cc_irq: typec-irq {
+		pins {
+			pinmux = <STM32_PINMUX('G', 2, GPIO)>;
+			bias-pull-up;
+		};
+	};
+};
+&usbotg_hs {
+	dr_mode = "otg";
+	usb-role-switch;
+	port {
+		otg_ep: endpoint { remote-endpoint = <&cc_ep>; };
+	};
+};

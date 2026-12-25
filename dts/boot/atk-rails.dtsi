@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/* Shared fixed rails inside the root node. DDR supplies belong to BL2. */
+	/* Requires physical 1.35 V VDD_CORE. This declaration cannot set the rail. */
+	vddcore: regulator-vddcore {
+		compatible = "regulator-fixed";
+		regulator-name = "vddcore";
+		regulator-min-microvolt = <1350000>;
+		regulator-max-microvolt = <1350000>;
+		regulator-always-on;
+	};
+
+	v3v3: regulator-v3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "v3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		regulator-always-on;
+	};

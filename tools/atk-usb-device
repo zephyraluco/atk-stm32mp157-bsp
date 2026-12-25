@@ -1,0 +1,16 @@
+#!/bin/sh
+# Use the kernel's composite descriptors. Never displace an existing gadget.
+set -eu
+udc=/sys/class/udc/49000000.usb-otg
+[ -d "$udc" ] || exit 0
+[ -z "$(cat "$udc/function")" ] || exit 0
+case " $(cat /proc/cmdline) " in
+    *" atk.gadget=off "*) exit 0 ;;
+    *" atk.gadget=rndis "*) module=g_ether ;;
+    *) module=g_cdc ;;
+esac
+# Separate stable locally administered addresses for the two ends of ECM.
+id=$(cat /etc/machine-id)
+[ -n "$id" ] || exit 1
+mac=$(printf '%s' "atk-usb-$id" | sha256sum | cut -c1-10 | sed 's/../:&/g')
+exec /usr/sbin/modprobe "$module" dev_addr="02$mac" host_addr="06$mac"

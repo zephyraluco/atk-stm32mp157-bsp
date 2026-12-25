@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp157d-atk.dts"
+#include "stm32mp157d-atk-backlight.dtsi"
+
+&ltdc {
+	status = "okay";
+	port {
+		ltdc_dsi: endpoint { remote-endpoint = <&dsi_in>; };
+	};
+};
+&dsi_in { remote-endpoint = <&ltdc_dsi>; };
+&dsi_out { remote-endpoint = <&atk_panel_in>; };
+&dsi {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	panel@0 {
+		compatible = "alientek,atk-hx8394";
+		reg = <0>;
+		reset-gpios = <&gpioa 15 GPIO_ACTIVE_LOW>;
+		backlight = <&backlight>;
+		vcc-supply = <&v3v3>;
+		iovcc-supply = <&v3v3>;
+		port {
+			atk_panel_in: endpoint { remote-endpoint = <&dsi_out>; };
+		};
+	};
+};

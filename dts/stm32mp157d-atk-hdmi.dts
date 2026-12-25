@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp157d-atk.dts"
+
+/ {
+	hdmi_core: regulator-hdmi {
+		compatible = "regulator-fixed";
+		regulator-name = "hdmi-1v2";
+		regulator-min-microvolt = <1200000>;
+		regulator-max-microvolt = <1200000>;
+		regulator-always-on;
+	};
+	hdmi-connector {
+		compatible = "hdmi-connector";
+		type = "a";
+		port {
+			hdmi_sink: endpoint { remote-endpoint = <&hdmi_out>; };
+		};
+	};
+};
+&cec {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&cec_pins_b>;
+	pinctrl-1 = <&cec_sleep_pins_b>;
+	status = "okay";
+};
+&ltdc {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&ltdc_pins_b>;
+	pinctrl-1 = <&ltdc_sleep_pins_b>;
+	status = "okay";
+	port {
+		ltdc_hdmi: endpoint { remote-endpoint = <&hdmi_in>; };
+	};
+};
+&i2c2 {
+	bridge@39 {
+		compatible = "sil,sii9022";
+		#sound-dai-cells = <1>;
+		sil,i2s-data-lanes = <0>;
+		reg = <0x39>;
+		iovcc-supply = <&v3v3>;
+		cvcc12-supply = <&hdmi_core>;
+		reset-gpios = <&gpioa 3 GPIO_ACTIVE_LOW>;
+		interrupt-parent = <&gpioh>;
+		interrupts = <6 IRQ_TYPE_EDGE_FALLING>;
+		ports {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			port@0 {
+				reg = <0>;
+				hdmi_in: endpoint { remote-endpoint = <&ltdc_hdmi>; };
+			};
+			port@3 {
+				reg = <3>;
+				sii_audio: endpoint { remote-endpoint = <&atk_i2s_out>; };
+			};
+			port@1 {
+				reg = <1>;
+				hdmi_out: endpoint { remote-endpoint = <&hdmi_sink>; };
+			};
+		};
+	};
+};
+
+/* ATK carrier: PB10 BCLK, PB9 WS, PC3 SD. PA9 is eMMC D5. */
+&pinctrl {
+	atk_i2s2: atk-i2s2 {
+		pins {
+			pinmux = <STM32_PINMUX('B', 10, AF5)>,
+				 <STM32_PINMUX('B', 9, AF5)>,
+				 <STM32_PINMUX('C', 3, AF5)>;
+			bias-disable;
+			drive-push-pull;
+			slew-rate = <1>;
+		};
+	};
+	atk_i2s2_sleep: atk-i2s2-sleep {
+		pins {
+			pinmux = <STM32_PINMUX('B', 10, ANALOG)>,
+				 <STM32_PINMUX('B', 9, ANALOG)>,
+				 <STM32_PINMUX('C', 3, ANALOG)>;
+		};
+	};
+};
+
+&i2s2 {
+	clocks = <&rcc SPI2>, <&rcc SPI2_K>, <&rcc PLL3_Q>, <&rcc PLL3_R>;
+	clock-names = "pclk", "i2sclk", "x8k", "x11k";
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&atk_i2s2>;
+	pinctrl-1 = <&atk_i2s2_sleep>;
+	status = "okay";
+	atk_i2s_port: port {
+		atk_i2s_out: endpoint {
+			remote-endpoint = <&sii_audio>;
+			dai-format = "i2s";
+			mclk-fs = <256>;
+		};
+	};
+};
+
+&atk_sound { dais = <&sai2a_port &sai2b_port &atk_i2s_port>; };

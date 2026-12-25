@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp15-scmi-u-boot.dtsi"
+
+/ {
+	/* Raw levels match the vendor's inverted active-low descriptor reads. */
+	atk-panel-id {
+		id-gpios = <&gpioj 6 GPIO_ACTIVE_HIGH>, <&gpiok 2 GPIO_ACTIVE_HIGH>,
+			   <&gpiok 6 GPIO_ACTIVE_HIGH>;
+	};
+	aliases {
+		usb0 = &usbotg_hs;
+	};
+};
+
+/* UART4 on PG11/PB2 must be available before U-Boot relocation. */
+&bsec {
+	bootph-all;
+};
+
+&rcc {
+	bootph-all;
+};
+
+&pinctrl {
+	bootph-all;
+};
+
+&gpiob {
+	bootph-all;
+};
+
+&gpiog {
+	bootph-all;
+};
+
+&uart4 {
+	bootph-all;
+};
+
+&uart4_pins_a {
+	bootph-all;
+	pins1 {
+		bootph-all;
+	};
+
+	pins2 {
+		bootph-all;
+		bias-pull-up;
+	};
+};
+
+&usbotg_hs {
+	u-boot,force-b-session-valid;
+};
+
+/* Keep the mmc1 alias for CubeProgrammer. Only expose eMMC to U-Boot. */
+&sdmmc1 {
+	status = "disabled";
+};
+
+&sdmmc3 {
+	status = "disabled";
+};

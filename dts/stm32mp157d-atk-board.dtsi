@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+
+&dts { status = "okay"; };
+
+&pinctrl {
+	atk_pwm1: atk-pwm1 {
+		pins {
+			pinmux = <STM32_PINMUX('A', 10, AF1)>;
+			drive-push-pull;
+			bias-disable;
+		};
+	};
+	atk_camera: atk-dcmi {
+		pins {
+			pinmux = <STM32_PINMUX('H', 8, AF13)>,
+				 <STM32_PINMUX('B', 7, AF13)>,
+				 <STM32_PINMUX('A', 6, AF13)>,
+				 <STM32_PINMUX('H', 9, AF13)>,
+				 <STM32_PINMUX('H', 10, AF13)>,
+				 <STM32_PINMUX('H', 11, AF13)>,
+				 <STM32_PINMUX('H', 12, AF13)>,
+				 <STM32_PINMUX('H', 14, AF13)>,
+				 <STM32_PINMUX('I', 4, AF13)>,
+				 <STM32_PINMUX('B', 8, AF13)>,
+				 <STM32_PINMUX('E', 6, AF13)>;
+			bias-disable;
+		};
+	};
+};
+&timers1 {
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	status = "okay";
+	pwm {
+		pinctrl-names = "default";
+		pinctrl-0 = <&atk_pwm1>;
+		status = "okay";
+	};
+};
+
+&sdmmc3 { keep-power-in-suspend; };
+
+&i2c5 {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&i2c5_pins_a>;
+	pinctrl-1 = <&i2c5_sleep_pins_a>;
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	status = "okay";
+
+	light-sensor@1e {
+		compatible = "liteon,ap3216c";
+		reg = <0x1e>;
+	};
+};
+
+/ {
+	can1_xcvr: can-transceiver {
+		compatible = "nxp,tja1042";
+		#phy-cells = <0>;
+		standby-gpios = <&gpiof 12 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&m_can1 {
+	phys = <&can1_xcvr>;
+};

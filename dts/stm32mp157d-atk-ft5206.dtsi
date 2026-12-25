@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+&i2c2 {
+	touchscreen@38 {
+		compatible = "edt,edt-ft5206";
+		reg = <0x38>;
+		interrupt-parent = <&gpioi>;
+		interrupts = <1 IRQ_TYPE_EDGE_FALLING>;
+		reset-gpios = <&gpioh 15 GPIO_ACTIVE_LOW>;
+	};
+};

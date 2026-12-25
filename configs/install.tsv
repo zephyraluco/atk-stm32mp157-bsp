@@ -1,0 +1,7 @@
+0644	configs/network/90-atk.conf	/etc/NetworkManager/conf.d/90-atk.conf
+0600	configs/network/atk-usb.nmconnection	/usr/lib/NetworkManager/system-connections/atk-usb.nmconnection
+0644	configs/systemd/atk-ssh-hostkeys.service	/etc/systemd/system/atk-ssh-hostkeys.service
+0644	configs/systemd/atk-usb.service	/etc/systemd/system/atk-usb.service
+0644	configs/udev/90-atk-usb.rules	/etc/udev/rules.d/90-atk-usb.rules
+0755	tools/atk-usb-device	/usr/lib/atk/usb-device
+0755	tools/atk-report	/usr/local/bin/atk-report

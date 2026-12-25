@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+
+&{/} {
+	camera_clk: camera-clock {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+	};
+	camera_io: regulator-camera {
+		compatible = "regulator-fixed";
+		regulator-name = "camera-2v8";
+		regulator-min-microvolt = <2800000>;
+		regulator-max-microvolt = <2800000>;
+	};
+};
+
+&i2c5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	camera@3c {
+		compatible = "ovti,ov5640";
+		reg = <0x3c>;
+		clocks = <&camera_clk>;
+		clock-names = "xclk";
+		DOVDD-supply = <&camera_io>;
+		powerdown-gpios = <&gpioe 11 GPIO_ACTIVE_HIGH>;
+		reset-gpios = <&gpioe 1 GPIO_ACTIVE_LOW>;
+		rotation = <180>;
+		port {
+			ov_out: endpoint {
+				remote-endpoint = <&dcmi_in>;
+				bus-width = <8>;
+				data-shift = <2>;
+				hsync-active = <0>;
+				vsync-active = <0>;
+				pclk-sample = <1>;
+			};
+		};
+	};
+};
+&dcmi {
+	pinctrl-names = "default";
+	pinctrl-0 = <&atk_camera>;
+	status = "okay";
+	port {
+		dcmi_in: endpoint {
+			remote-endpoint = <&ov_out>;
+			bus-width = <8>;
+			hsync-active = <0>;
+			vsync-active = <0>;
+			pclk-sample = <1>;
+			pclk-max-frequency = <77000000>;
+		};
+	};
+};

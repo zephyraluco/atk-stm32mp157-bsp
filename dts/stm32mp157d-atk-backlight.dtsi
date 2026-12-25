@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/ {
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwm4 1 5000000 0>;
+		brightness-levels = <0 4 8 16 32 64 128 255>;
+		power-supply = <&v3v3>;
+		default-brightness-level = <7>;
+	};
+};
+
+&timers4 {
+	/delete-property/ dmas;
+	/delete-property/ dma-names;
+	status = "okay";
+
+	pwm4: pwm {
+		pinctrl-names = "default", "sleep";
+		pinctrl-0 = <&pwm4_pins_b>;
+		pinctrl-1 = <&pwm4_sleep_pins_b>;
+		status = "okay";
+	};
+};
+

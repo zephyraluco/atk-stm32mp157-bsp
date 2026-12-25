@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/* RTL8723DS on ATK standard carrier. No ownership of PA13 (SWD). */
+/ {
+	atk_wlan_seq: wifi-pwrseq {
+		compatible = "mmc-pwrseq-simple";
+		reset-gpios = <&gpiof 13 GPIO_ACTIVE_LOW>;
+		post-power-on-delay-ms = <200>;
+		power-off-delay-us = <20000>;
+	};
+};
+
+&sdmmc3 {
+	mmc-pwrseq = <&atk_wlan_seq>;
+	keep-power-in-suspend;
+	cap-sdio-irq;
+};
+
+&uart7 {
+	uart-has-rtscts;
+	bluetooth {
+		compatible = "realtek,rtl8723ds-bt";
+		enable-gpios = <&gpiof 10 GPIO_ACTIVE_HIGH>;
+		device-wake-gpios = <&gpioi 11 GPIO_ACTIVE_HIGH>;
+	};
+};

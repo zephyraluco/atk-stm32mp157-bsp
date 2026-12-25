@@ -1,0 +1,76 @@
+--- a/drivers/usb/dwc2/core.h
++++ b/drivers/usb/dwc2/core.h
+@@ -901,6 +901,7 @@
+  *                      control.
+  * @plat:               The platform specific configuration data. This can be
+  *                      removed once all SoCs support usb transceiver.
++ * @num_supplies:       Number of generic controller supplies in use.
+  * @supplies:           Definition of USB power supplies
+  * @vbus_supply:        Regulator supplying vbus.
+  * @usb33d:		Optional 3.3v regulator used on some stm32 devices to
+@@ -1099,6 +1100,7 @@
+ 	struct phy *phy;
+ 	struct usb_phy *uphy;
+ 	struct dwc2_hsotg_plat *plat;
++	unsigned int num_supplies;
+ 	struct regulator_bulk_data supplies[DWC2_NUM_SUPPLIES];
+ 	struct regulator *vbus_supply;
+ 	struct regulator *usb33d;
+--- a/drivers/usb/dwc2/platform.c
++++ b/drivers/usb/dwc2/platform.c
+@@ -398,7 +398,7 @@
+ 	if (!was_off)
+ 		return __dwc2_lowlevel_clks_enable(hsotg);
+ 
+-	ret = regulator_bulk_enable(ARRAY_SIZE(hsotg->supplies),
++	ret = regulator_bulk_enable(hsotg->num_supplies,
+ 				    hsotg->supplies);
+ 	if (ret)
+ 		return ret;
+@@ -443,7 +443,7 @@
+ 	__dwc2_lowlevel_clks_disable(hsotg);
+ 
+ err_dis_reg:
+-	regulator_bulk_disable(ARRAY_SIZE(hsotg->supplies), hsotg->supplies);
++	regulator_bulk_disable(hsotg->num_supplies, hsotg->supplies);
+ 
+ 	return ret;
+ }
+@@ -491,7 +491,7 @@
+ 
+ 	__dwc2_lowlevel_clks_disable(hsotg);
+ 
+-	return regulator_bulk_disable(ARRAY_SIZE(hsotg->supplies), hsotg->supplies);
++	return regulator_bulk_disable(hsotg->num_supplies, hsotg->supplies);
+ }
+ 
+ /**
+@@ -585,11 +585,25 @@
+ 		return dev_err_probe(hsotg->dev, PTR_ERR(hsotg->utmi_clk),
+ 				     "cannot get utmi clock\n");
+ 
+-	/* Regulators */
+-	for (i = 0; i < ARRAY_SIZE(hsotg->supplies); i++)
++	/*
++	 * ATK MP15 uses USBPHYC with SCMI reg11/reg18 and the separate
++	 * usb33d comparator supply. There are no discrete controller rails.
++	 * Keep normal lookup and error handling for any explicit supplies.
++	 */
++	if (of_machine_is_compatible("alientek,stm32mp157d-atk") &&
++	    of_device_is_compatible(hsotg->dev->of_node, "st,stm32mp15-hsotg") &&
++	    hsotg->phy && device_property_present(hsotg->dev, "usb33d-supply") &&
++	    !device_property_present(hsotg->dev, "vusb_d-supply") &&
++	    !device_property_present(hsotg->dev, "vusb_a-supply")) {
++		hsotg->num_supplies = 0;
++		return 0;
++	}
++
++	hsotg->num_supplies = ARRAY_SIZE(hsotg->supplies);
++	for (i = 0; i < hsotg->num_supplies; i++)
+ 		hsotg->supplies[i].supply = dwc2_hsotg_supply_names[i];
+ 
+-	ret = devm_regulator_bulk_get(hsotg->dev, ARRAY_SIZE(hsotg->supplies),
++	ret = devm_regulator_bulk_get(hsotg->dev, hsotg->num_supplies,
+ 				      hsotg->supplies);
+ 	if (ret)
+ 		return dev_err_probe(hsotg->dev, ret, "failed to request supplies\n");

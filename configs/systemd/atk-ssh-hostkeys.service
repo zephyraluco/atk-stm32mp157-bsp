@@ -1,0 +1,8 @@
+[Unit]
+Description=Generate missing OpenSSH host keys
+Before=ssh.service
+RequiresMountsFor=/etc/ssh
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A

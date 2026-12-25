@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp157d-atk.dts"
+
+/ {
+	spdif-out {
+		compatible = "linux,spdif-dit";
+		#sound-dai-cells = <0>;
+		port {
+			dit_in: endpoint { remote-endpoint = <&sai_tx>; };
+		};
+	};
+	spdif-in {
+		compatible = "linux,spdif-dir";
+		#sound-dai-cells = <0>;
+		port {
+			dir_out: endpoint { remote-endpoint = <&spdif_rx>; };
+		};
+	};
+};
+&atk_sound { dais = <&sai2a_port &sai2b_port &atk_tx &atk_rx>; };
+&sai4 {
+	clocks = <&rcc SAI4>, <&rcc PLL3_Q>, <&rcc PLL3_R>;
+	clock-names = "pclk", "x8k", "x11k";
+	status = "okay";
+};
+&sai4a {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sai4a_pins_a>;
+	pinctrl-1 = <&sai4a_sleep_pins_a>;
+	dma-names = "tx";
+	st,iec60958;
+	status = "okay";
+	atk_tx: port {
+		sai_tx: endpoint { remote-endpoint = <&dit_in>; };
+	};
+};
+&spdifrx {
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&spdifrx_pins_a>;
+	pinctrl-1 = <&spdifrx_sleep_pins_a>;
+	status = "okay";
+	atk_rx: port {
+		spdif_rx: endpoint { remote-endpoint = <&dir_out>; };
+	};
+};

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/* PI3 and PG3 cannot both occupy EXTI3. KEY1 keeps its wake IRQ. */
+&atk_key0 { status = "disabled"; };
+
+&{/} {
+	atk-polled-keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <25>;
+		autorepeat;
+		key-0 {
+			label = "USER-KEY0";
+			linux,code = <KEY_VOLUMEDOWN>;
+			gpios = <&gpiog 3 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&atk_rtc {
+	interrupt-parent = <&gpioi>;
+	interrupts = <3 IRQ_TYPE_LEVEL_LOW>;
+	wakeup-source;
+};

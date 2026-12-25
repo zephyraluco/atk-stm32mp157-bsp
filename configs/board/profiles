@@ -1,0 +1,9 @@
+base rtc
+base wlwake
+hdmi rtc
+hdmi fusb302 rtc
+hdmi stusb1600 rtc
+hdmi camera fusb302 wlwake rtc
+hdmi camera stusb1600 wlwake rtc
+rgb2-gt9147 camera fusb302 rtc
+mipi-ft5206 camera fusb302 rtc

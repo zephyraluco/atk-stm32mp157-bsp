@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR BSD-3-Clause
+#include "stm32mp157d-atk-otg.dtsi"
+#include <dt-bindings/usb/pd.h>
+&{/} {
+	typec_power: regulator-typec {
+		compatible = "regulator-fixed";
+		regulator-name = "typec-5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		regulator-always-on;
+	};
+};
+&i2c1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	typec@28 {
+		compatible = "st,stusb1600";
+		reg = <0x28>;
+		interrupt-parent = <&gpiog>;
+		interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&atk_cc_irq>;
+		vdd-supply = <&typec_power>;
+		connector {
+			compatible = "usb-c-connector";
+			power-role = "dual";
+			power-opmode = "default";
+			port {
+				cc_ep: endpoint { remote-endpoint = <&otg_ep>; };
+			};
+		};
+	};
+};
